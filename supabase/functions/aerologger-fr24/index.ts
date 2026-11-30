@@ -18,11 +18,14 @@
  * Answers are only held in memory for seconds to minutes (FR24's storage
  * rules allow 30 days at most).
  *
- * Secrets (Supabase → Edge Functions → Secrets):
- *   FR24_API_KEY          the FR24 API token (required; 503 until set)
+ * The FR24 token: the FR24_API_KEY secret if set (Supabase → Edge Functions →
+ * Secrets), otherwise the Vault secret named fr24_api_key, read through the
+ * database (SUPABASE_DB_URL). 503 until one of them exists.
+ * Optional secret:
  *   FR24_MONTHLY_BUDGET   optional credit ceiling over 30 days
  */
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.9.6';
+import postgres from 'npm:postgres@3.4.4';
 
 const PROJECT = 'aerologger-ec6a6';
 const FR24 = 'https://fr24api.flightradar24.com/api';
@@ -105,6 +108,26 @@ async function names(codes: string[], key: string) {
     return out;
 }
 
+/** The FR24 token, from the function's secrets or else from Vault (kept 10 minutes). */
+let keyCache = { at: 0, key: '' };
+async function fr24Key() {
+    const env = Deno.env.get('FR24_API_KEY');
+    if (env) return env;
+    if (keyCache.key && Date.now() - keyCache.at < 10 * 60_000) return keyCache.key;
+    const url = Deno.env.get('SUPABASE_DB_URL');
+    if (!url) return '';
+    const sql = postgres(url, { max: 1, prepare: false, idle_timeout: 5 });
+    try {
+        const rows = await sql`select decrypted_secret from vault.decrypted_secrets where name = 'fr24_api_key' limit 1`;
+        keyCache = { at: Date.now(), key: rows[0]?.decrypted_secret || '' };
+    } catch (e) {
+        console.error('[fr24] vault read failed:', (e as Error).message);
+    } finally {
+        await sql.end({ timeout: 2 });
+    }
+    return keyCache.key;
+}
+
 const round = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d;
 
 Deno.serve(async (req) => {
@@ -136,7 +159,7 @@ Deno.serve(async (req) => {
     }
     if (!uid) return reply(req, 401, { error: 'Sign in to AeroLogger first.', code: 'auth' });
 
-    const key = Deno.env.get('FR24_API_KEY');
+    const key = await fr24Key();
     if (!key) return reply(req, 503, { error: 'Live aircraft are not switched on yet.', code: 'not-configured' });
 
     let input: any = {};
