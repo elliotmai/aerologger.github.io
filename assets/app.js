@@ -618,14 +618,21 @@ function openSpotForm(id) {
 $('#photos').addEventListener('change', () => {
     const files = Array.from($('#photos').files || []);
     $('#photosMeta').textContent = files.length ? `${plural(files.length, 'photo')} selected. Tap to change.` : 'Optional. You can add more later.';
-    $$('#photoPreviews img').forEach((img) => URL.revokeObjectURL(img.src));
+    // Thumbnails drawn on canvases: nothing from the file goes into the page as markup or a URL.
     const box = $('#photoPreviews');
-    box.replaceChildren(...files.slice(0, 24).map((f) => {
-        const img = document.createElement('img');
-        img.alt = '';
-        img.src = URL.createObjectURL(f);
-        return img;
-    }));
+    box.replaceChildren();
+    files.slice(0, 24).forEach((f) => {
+        const c = document.createElement('canvas');
+        c.width = c.height = 128;
+        c.setAttribute('aria-hidden', 'true');
+        box.appendChild(c);
+        if (!window.createImageBitmap) return;
+        createImageBitmap(f).then((bmp) => {
+            const s = Math.min(bmp.width, bmp.height);
+            c.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 128, 128);
+            if (bmp.close) bmp.close();
+        }).catch(() => {});
+    });
 });
 
 $('#spotDialog').addEventListener('click', (ev) => {

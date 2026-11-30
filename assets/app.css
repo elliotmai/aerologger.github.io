@@ -482,7 +482,7 @@ legend + * { clear: both; }
 .file-pick-title { font-weight: 600; }
 .file-pick-meta { font-size: 13px; color: var(--widget-mute); }
 .pick-previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
-.pick-previews img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+.pick-previews canvas { width: 100%; height: auto; aspect-ratio: 1; border-radius: 6px; background: var(--widget-2); }
 
 /* Spot details */
 .entry-strip {
