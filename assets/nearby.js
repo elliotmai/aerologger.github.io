@@ -374,11 +374,52 @@
         set('flightNumber', f.flight || f.callsign);
         set('origin', f.orig);
         set('destination', f.dest);
-        setTimeout(() => {
-            const next = !el.aircraftType.value ? el.aircraftType : el.location;
-            next.focus();
-        }, 60);
-        toast(`Filled in from ${label(f)}. Add where you are and any photos.`);
+        setTimeout(() => { if (!el.aircraftType.value) el.aircraftType.focus(); }, 60);
+        // Where you're spotting from: your location if you shared it, else the scan's centre.
+        const from = N.me || N.scanCenter;
+        if (from) {
+            placeName(from).then((place) => {
+                if (place && !el.location.value && $('#spotDialog').open) el.location.value = place;
+            });
+        }
+        toast(`Filled in from ${label(f)}. Check the location and add any photos.`);
+    }
+
+    // Spotting hotspots: within 6 km of one, the location reads like "DFW, Grapevine, TX".
+    const AIRPORTS = [
+        ['DFW', 32.8998, -97.0403], ['DAL', 32.8471, -96.8518], ['AFW', 32.9876, -97.3188], ['FTW', 32.8198, -97.3624], ['ADS', 32.9686, -96.8364], ['GKY', 32.6639, -97.0943], ['NFW', 32.7692, -97.4415],
+        ['IAH', 29.9902, -95.3368], ['HOU', 29.6454, -95.2789], ['AUS', 30.1975, -97.6664], ['SAT', 29.5337, -98.4698], ['ELP', 31.8072, -106.3776], ['OKC', 35.3931, -97.6007], ['TUL', 36.1984, -95.8881],
+        ['ATL', 33.6407, -84.4277], ['ORD', 41.9742, -87.9073], ['MDW', 41.7868, -87.7522], ['DEN', 39.8561, -104.6737], ['LAX', 33.9416, -118.4085], ['SFO', 37.6213, -122.379], ['SEA', 47.4502, -122.3088],
+        ['JFK', 40.6413, -73.7781], ['LGA', 40.7769, -73.874], ['EWR', 40.6895, -74.1745], ['BOS', 42.3656, -71.0096], ['IAD', 38.9531, -77.4565], ['DCA', 38.8512, -77.0402], ['PHL', 39.8744, -75.2424],
+        ['CLT', 35.214, -80.9431], ['MIA', 25.7959, -80.287], ['FLL', 26.0742, -80.1506], ['MCO', 28.4312, -81.3081], ['TPA', 27.9755, -82.5332], ['MSP', 44.8848, -93.2223], ['DTW', 42.2162, -83.3554],
+        ['PHX', 33.4373, -112.0078], ['LAS', 36.084, -115.1537], ['SAN', 32.7338, -117.1933], ['SLC', 40.7899, -111.9791], ['PDX', 45.5898, -122.5951], ['MSY', 29.9934, -90.258], ['BNA', 36.1263, -86.6774],
+        ['STL', 38.7499, -90.3748], ['MCI', 39.2976, -94.7139], ['CVG', 39.0489, -84.6678], ['SDF', 38.1744, -85.736], ['MEM', 35.0424, -89.9767], ['ANC', 61.1743, -149.9963], ['HNL', 21.3245, -157.925],
+        ['LHR', 51.47, -0.4543], ['LGW', 51.1537, -0.1821], ['CDG', 49.0097, 2.5479], ['AMS', 52.3105, 4.7683], ['FRA', 50.0379, 8.5622], ['MUC', 48.3537, 11.775], ['DXB', 25.2532, 55.3657], ['DOH', 25.2731, 51.6081],
+        ['YYZ', 43.6777, -79.6248], ['YVR', 49.1967, -123.1815], ['MEX', 19.4361, -99.0719], ['CUN', 21.0365, -86.8771], ['NRT', 35.772, 140.3929], ['HND', 35.5494, 139.7798], ['SYD', -33.9399, 151.1753],
+    ];
+    const placeCache = new Map();
+
+    async function placeName(p) {
+        const key = `${p.lat.toFixed(2)},${p.lon.toFixed(2)}`;
+        if (placeCache.has(key)) return placeCache.get(key);
+        let near = null, best = 6;
+        for (const [code, lat, lon] of AIRPORTS) {
+            const d = distKm(p, { lat, lon });
+            if (d < best) { best = d; near = code; }
+        }
+        let town = '';
+        try {
+            const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.lat.toFixed(4)}&longitude=${p.lon.toFixed(4)}&localityLanguage=en`);
+            if (res.ok) {
+                const g = await res.json();
+                const city = g.city || g.locality || '';
+                const region = g.countryCode === 'US' ? String(g.principalSubdivisionCode || '').replace(/^US-/, '') : (g.countryName || '');
+                town = [city, region].filter(Boolean).join(', ');
+            }
+        } catch (e) { /* offline: the airport alone, or nothing */ }
+        const place = [near, town].filter(Boolean).join(', ');
+        placeCache.set(key, place);
+        return place;
     }
 
     /* -------------------------------------------------------------- */
