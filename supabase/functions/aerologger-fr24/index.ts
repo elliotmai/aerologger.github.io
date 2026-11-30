@@ -18,9 +18,9 @@
  * Answers are only held in memory for seconds to minutes (FR24's storage
  * rules allow 30 days at most).
  *
- * The FR24 token: the FR24_API_KEY secret if set (Supabase → Edge Functions →
- * Secrets), otherwise the Vault secret named fr24_api_key, read through the
- * database (SUPABASE_DB_URL). 503 until one of them exists.
+ * The FR24 token: the Vault secret named fr24_api_key (the shared Hive key),
+ * read through the database (SUPABASE_DB_URL), or else the FR24_API_KEY
+ * function secret. 503 until one of them exists.
  * Optional secret:
  *   FR24_MONTHLY_BUDGET   optional credit ceiling over 30 days
  */
@@ -108,24 +108,26 @@ async function names(codes: string[], key: string) {
     return out;
 }
 
-/** The FR24 token, from the function's secrets or else from Vault (kept 10 minutes). */
+/**
+ * The FR24 token: the shared Hive key in Vault (fr24_api_key) first, kept 10
+ * minutes; the FR24_API_KEY function secret only if Vault has none.
+ */
 let keyCache = { at: 0, key: '' };
 async function fr24Key() {
-    const env = Deno.env.get('FR24_API_KEY');
-    if (env) return env;
     if (keyCache.key && Date.now() - keyCache.at < 10 * 60_000) return keyCache.key;
     const url = Deno.env.get('SUPABASE_DB_URL');
-    if (!url) return '';
-    const sql = postgres(url, { max: 1, prepare: false, idle_timeout: 5 });
-    try {
-        const rows = await sql`select decrypted_secret from vault.decrypted_secrets where name = 'fr24_api_key' limit 1`;
-        keyCache = { at: Date.now(), key: rows[0]?.decrypted_secret || '' };
-    } catch (e) {
-        console.error('[fr24] vault read failed:', (e as Error).message);
-    } finally {
-        await sql.end({ timeout: 2 });
+    if (url) {
+        const sql = postgres(url, { max: 1, prepare: false, idle_timeout: 5 });
+        try {
+            const rows = await sql`select decrypted_secret from vault.decrypted_secrets where name = 'fr24_api_key' limit 1`;
+            if (rows[0]?.decrypted_secret) keyCache = { at: Date.now(), key: rows[0].decrypted_secret.trim() };
+        } catch (e) {
+            console.error('[fr24] vault read failed:', (e as Error).message);
+        } finally {
+            await sql.end({ timeout: 2 });
+        }
     }
-    return keyCache.key;
+    return keyCache.key || (Deno.env.get('FR24_API_KEY') || '').trim();
 }
 
 const round = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d;
