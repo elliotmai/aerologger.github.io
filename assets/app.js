@@ -357,6 +357,60 @@ fillSelect($('#gallerySort'), SORTS, store.get('aerologger.gallerySort'));
     $('#' + id).addEventListener('input', render);
 });
 $('#logbookSort').addEventListener('change', (e) => { store.set('aerologger.logbookSort', e.target.value); render(); });
+
+/* Logbook groups: a heading per aircraft, registration, operator, airport or month. */
+const GROUPS = [
+    ['', 'None'],
+    ['aircraftType', 'Aircraft'],
+    ['aircraftId', 'Registration'],
+    ['operator', 'Operator'],
+    ['origin', 'Origin'],
+    ['destination', 'Destination'],
+    ['month', 'Date (month)'],
+];
+fillSelect($('#logbookGroup'), GROUPS, store.get('aerologger.logbookGroup'));
+$('#logbookGroup').addEventListener('change', (e) => { store.set('aerologger.logbookGroup', e.target.value); render(); });
+
+function groupKey(e, by) {
+    if (by === 'month') {
+        const d = String(e.dateSpotted || '');
+        return /^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : '';
+    }
+    const v = String(e[by] || '').trim();
+    return by === 'aircraftId' || by === 'origin' || by === 'destination' ? v.toUpperCase() : v;
+}
+
+function groupLabel(key, by) {
+    if (!key) return by === 'month' ? 'No date' : 'Not recorded';
+    if (by === 'month') {
+        const [y, m] = key.split('-').map(Number);
+        return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    }
+    return key;
+}
+
+// Groups you fold stay folded while the logbook redraws.
+const closedGroups = new Set();
+document.addEventListener('toggle', (ev) => {
+    const d = ev.target;
+    if (!d.matches || !d.matches('.entry-group')) return;
+    if (d.open) closedGroups.delete(d.dataset.group); else closedGroups.add(d.dataset.group);
+}, true);
+
+/** Entries (already sorted) into [key, entries] groups: newest month first, else A to Z, blanks last. */
+function groupEntries(list, by) {
+    const map = new Map();
+    list.forEach((e) => {
+        const k = groupKey(e, by);
+        if (!map.has(k)) map.set(k, []);
+        map.get(k).push(e);
+    });
+    return [...map.entries()].sort(([a], [b]) => {
+        if (!a !== !b) return a ? -1 : 1;
+        if (by === 'month') return b.localeCompare(a);
+        return a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
+    });
+}
 $('#gallerySort').addEventListener('change', (e) => { store.set('aerologger.gallerySort', e.target.value); render(); });
 
 function matches(data, field, q, extra) {
@@ -438,7 +492,7 @@ function renderLogbook() {
         </div>`;
         return;
     }
-    list.innerHTML = shown.map((e) => {
+    const card = (e) => {
         const photos = photosOf(e.id);
         const thumb = photos.length
             ? `<img src="${esc(photos[0].photoUrl)}" alt="" loading="lazy" decoding="async">`
@@ -447,12 +501,20 @@ function renderLogbook() {
             <div class="entry-thumb">${thumb}</div>
             <div class="entry-body">
                 ${regOf(e) ? `<span class="entry-reg">${esc(regOf(e))}</span>` : ''}
-                <h2 class="entry-type">${esc(e.aircraftType || 'Unknown type')}</h2>
+                <h3 class="entry-type">${esc(e.aircraftType || 'Unknown type')}</h3>
                 ${metaLine(e) ? `<span class="entry-meta">${metaLine(e)}</span>` : ''}
                 <div class="entry-foot">${routeHtml(e)}<span class="count">${photos.length ? plural(photos.length, 'photo') : 'No photos'}</span></div>
             </div>
         </button>`;
-    }).join('');
+    };
+    const by = $('#logbookGroup').value;
+    list.classList.toggle('grouped', !!by);
+    if (!by) { list.innerHTML = shown.map(card).join(''); return; }
+    list.innerHTML = groupEntries(shown, by).map(([key, items]) => `
+        <details class="entry-group" data-group="${esc(by + ':' + key)}"${closedGroups.has(by + ':' + key) ? '' : ' open'}>
+            <summary><h2>${esc(groupLabel(key, by))}</h2><span class="count">${plural(items.length, 'spot')}</span></summary>
+            <div class="entry-list">${items.map(card).join('')}</div>
+        </details>`).join('');
 }
 
 $('#logbookList').addEventListener('click', (e) => {
