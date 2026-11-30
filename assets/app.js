@@ -619,7 +619,13 @@ $('#photos').addEventListener('change', () => {
     const files = Array.from($('#photos').files || []);
     $('#photosMeta').textContent = files.length ? `${plural(files.length, 'photo')} selected. Tap to change.` : 'Optional. You can add more later.';
     $$('#photoPreviews img').forEach((img) => URL.revokeObjectURL(img.src));
-    $('#photoPreviews').innerHTML = files.slice(0, 24).map((f) => `<img src="${URL.createObjectURL(f)}" alt="">`).join('');
+    const box = $('#photoPreviews');
+    box.replaceChildren(...files.slice(0, 24).map((f) => {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = URL.createObjectURL(f);
+        return img;
+    }));
 });
 
 $('#spotDialog').addEventListener('click', (ev) => {
