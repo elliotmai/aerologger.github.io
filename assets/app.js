@@ -288,7 +288,7 @@ function loadPublicGallery() {
 /* Navigation                                                          */
 /* ------------------------------------------------------------------ */
 
-const TABS = ['logbook', 'gallery', 'public-gallery', 'account'];
+const TABS = ['logbook', 'nearby', 'gallery', 'public-gallery', 'account'];
 
 function showTab(tab) {
     if (!TABS.includes(tab)) tab = 'logbook';
@@ -304,6 +304,7 @@ function showTab(tab) {
     $('#fab').hidden = tab !== 'logbook';
     if (tab === 'public-gallery' && !S.publicLoaded) loadPublicGallery();
     if (tab === 'account') fillAccount();
+    if (tab === 'nearby' && window.openNearby) window.openNearby();
     window.scrollTo(0, 0);
     render();
 }

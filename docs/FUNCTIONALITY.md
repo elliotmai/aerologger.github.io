@@ -173,3 +173,7 @@ reports/{id}                { photoId, reporterUid, reason, createdAt }
 5. **Extras:** map, collections, stats, then chatbot/FR24 if you still want them.
 
 A note on sequencing: the data model change (§3) is what unlocks most of the speed-up, so I'd fold the core of it into step 3 rather than leaving performance entirely to the end.
+
+## FR24 Nearby (built 2026-11-30)
+
+The **Nearby** tab shows live aircraft around you and logs one in a tap (type, operator, registration, flight and route filled in). It calls the Supabase edge function `aerologger-fr24` in Hive's project (source in `supabase/functions/aerologger-fr24/`), which checks the Firebase ID token, holds the FR24 key (`FR24_API_KEY` secret) and calls **Live flight positions full** (8 credits per returned aircraft). Limits: a box of at most 2 x 40 km, 30 aircraft per scan (240 credits max), a 15 s cooldown per person, answers cached 20 s, and no scans once the last 30 days used `FR24_MONTHLY_BUDGET` credits (default 24,000). Nothing from FR24 is stored beyond in-memory caches, which keeps within FR24's 30-day storage rule. Between scans the map moves each aircraft along its last track and speed for up to 3 minutes. Map tiles: Esri World Gray Canvas, no key.
