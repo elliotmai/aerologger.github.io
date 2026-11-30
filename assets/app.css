@@ -132,7 +132,9 @@ button { cursor: pointer; }
 
 .form { display: flex; flex-direction: column; gap: 16px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.field-row.stack-narrow { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 520px) { .field-row.stack-narrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }
 .field label { font-size: 13px; font-weight: 600; color: var(--mute); }
 .field .req { font-weight: 500; font-size: 12px; color: var(--mute); margin-left: 4px; }
 .hint { font-size: 13px; color: var(--mute); }
@@ -147,6 +149,14 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
     transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
 }
 textarea { resize: vertical; min-height: 88px; line-height: 1.5; }
+/* Date inputs carry an intrinsic width (iOS Safari especially) that ignores
+   width: 100% and spills into the next column; reset it so they fit their cell. */
+input[type="date"] {
+    display: block; min-width: 0; max-width: 100%;
+    -webkit-appearance: none; appearance: none; text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+input[type="date"]::-webkit-datetime-edit { padding: 0; }
 select {
     appearance: none; -webkit-appearance: none; padding-right: 36px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2356656E' d='M7 9.5 12 14.5 17 9.5Z'/%3E%3C/svg%3E");
