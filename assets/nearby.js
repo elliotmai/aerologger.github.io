@@ -301,7 +301,7 @@
         const card = $('#nearbyCard');
         const f = N.flights.find((x) => x.id === N.selected);
         if (!f) { card.hidden = true; card.innerHTML = ''; return; }
-        const route = f.orig || f.dest ? `${esc(f.orig || '?')} <span aria-hidden="true">→</span><span class="sr-only">to</span> ${esc(f.dest || '?')}` : '';
+        const route = f.orig || f.dest ? `${esc(f.orig || '?')} <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" style="width:1em;height:1em;vertical-align:-0.125em"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg><span class="sr-only">to</span> ${esc(f.dest || '?')}` : '';
         card.hidden = false;
         card.innerHTML = `
             <div class="nc-head">
