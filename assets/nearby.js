@@ -91,7 +91,7 @@
         const start = saved.length === 2 && saved.every(Number.isFinite) ? saved : [32.897, -97.038];
         N.center = { lat: start[0], lon: start[1] };
         N.map = L.map('nearbyMap', { zoomControl: true, attributionControl: true, worldCopyJump: true }).setView(start, saved.length === 2 ? 10 : 9);
-        // Esri's grey canvas: quiet enough that the aircraft stand out, and no key needed.
+        // Esri's gray canvas: quiet enough that the aircraft stand out, and no key needed.
         N.map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
         const tone = dark() ? 'Dark' : 'Light';
         const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_' + tone + '_Gray_';
@@ -375,7 +375,7 @@
         set('origin', f.orig);
         set('destination', f.dest);
         setTimeout(() => { if (!el.aircraftType.value) el.aircraftType.focus(); }, 60);
-        // Where you're spotting from: your location if you shared it, else the scan's centre.
+        // Where you're spotting from: your location if you shared it, else the scan's center.
         const from = N.me || N.scanCenter;
         if (from) {
             placeName(from).then((place) => {
