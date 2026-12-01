@@ -82,7 +82,7 @@ Today: one gallery per entry, created automatically. The data model allows multi
 | Import from a previous export | ❌ | P2 | Makes export a real backup |
 
 ### 2.6 Collections (from your PDF)
-Named groups with a description. An entry can belong to many. Collection page shows a card per group; opening one shows its description, its entries, and a photo grid labelled by entry name. Create / edit / delete a collection; remove an entry from it. **Pri: P1.** Model: `collections/{id}` with `entryIds[]` (or `collectionIds[]` on each entry — see §3).
+Named groups with a description. An entry can belong to many. Collection page shows a card per group; opening one shows its description, its entries, and a photo grid labeled by entry name. Create / edit / delete a collection; remove an entry from it. **Pri: P1.** Model: `collections/{id}` with `entryIds[]` (or `collectionIds[]` on each entry — see §3).
 
 ### 2.7 Map & location
 Pick location from a map (or GPS), save a name + coordinates, show a **map page** with one pin per place; clicking a pin lists entries from there. **Pri: P1.** Use **Leaflet + OpenStreetMap** (free, no key). The PDF's Google Maps embed needs a billing-enabled key and doesn't give you pins/click handling for free.
