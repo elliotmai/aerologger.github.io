@@ -226,7 +226,7 @@
         return L.divIcon({
             className: 'ac-marker' + (sel ? ' sel' : '') + (ground ? ' ground' : ''),
             iconSize: [34, 34], iconAnchor: [17, 17],
-            html: `<span class="ac-plane" style="transform:rotate(${Number(f.track) || 0}deg)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.8 0 1.4.9 1.4 2.2v5.2l7.6 4.4v2l-7.6-2.3v4.6l2.2 1.6V21L12 20.1 8.4 21v-1.3l2.2-1.6v-4.6L3 15.8v-2l7.6-4.4V4.2C10.6 2.9 11.2 2 12 2Z"/></svg></span><span class="ac-tag">${esc(label(f))}</span>`,
+            html: `<span class="ac-plane" style="transform:rotate(${Number(f.track) || 0}deg)"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,136v32a8,8,0,0,1-8,8,7.61,7.61,0,0,1-1.57-.16L156,161v23.73l17.66,17.65A8,8,0,0,1,176,208v24a8,8,0,0,1-11,7.43l-37-14.81L91,239.43A8,8,0,0,1,80,232V208a8,8,0,0,1,2.34-5.66L100,184.69V161L25.57,175.84A7.61,7.61,0,0,1,24,176a8,8,0,0,1-8-8V136a8,8,0,0,1,4.42-7.16L100,89.06V44a28,28,0,0,1,56,0V89.06l79.58,39.78A8,8,0,0,1,240,136Z"/></svg></span><span class="ac-tag">${esc(label(f))}</span>`,
         });
     }
 
@@ -301,7 +301,7 @@
         const card = $('#nearbyCard');
         const f = N.flights.find((x) => x.id === N.selected);
         if (!f) { card.hidden = true; card.innerHTML = ''; return; }
-        const route = f.orig || f.dest ? `${esc(f.orig || '?')} <span aria-hidden="true">→</span><span class="sr-only">to</span> ${esc(f.dest || '?')}` : '';
+        const route = f.orig || f.dest ? `${esc(f.orig || '?')} <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" style="width:1em;height:1em;vertical-align:-0.125em"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg><span class="sr-only">to</span> ${esc(f.dest || '?')}` : '';
         card.hidden = false;
         card.innerHTML = `
             <div class="nc-head">
@@ -309,7 +309,7 @@
                     <p class="nc-id mono">${esc(label(f))}${f.callsign && f.flight && f.callsign !== f.flight ? ` <span class="nc-cs">${esc(f.callsign)}</span>` : ''}</p>
                     <p class="nc-type">${esc(typeName(f) || 'Type unknown')}</p>
                 </div>
-                <button type="button" class="icon-btn" data-ac-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z"/></svg></button>
+                <button type="button" class="icon-btn" data-ac-close aria-label="Close"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button>
             </div>
             <dl class="nc-facts">
                 ${f.reg ? `<div><dt>Registration</dt><dd class="mono">${esc(f.reg)}</dd></div>` : ''}
