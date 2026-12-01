@@ -56,8 +56,8 @@ function todayIso() {
 }
 
 const ICON = {
-    arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 5.3 14.7 3.9 22.8 12l-8.1 8.1-1.4-1.4 5.7-5.7H2v-2h16.9l-5.6-5.7Z"/></svg>',
-    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z"/></svg>',
+    arrow: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg>',
+    close: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg>',
 };
 
 /** The name a spot has always been saved under (kept identical so exports and galleries match). */

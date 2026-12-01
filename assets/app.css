@@ -159,7 +159,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 input[type="date"]::-webkit-datetime-edit { padding: 0; }
 select {
     appearance: none; -webkit-appearance: none; padding-right: 36px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2356656E' d='M7 9.5 12 14.5 17 9.5Z'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22%2356656E%22%3E%3Cpath d=%22M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z%22/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 8px center; background-size: 22px;
 }
 input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -265,7 +265,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .toolbar .search { grid-column: 1 / -1; }
 .toolbar .search input {
     padding-left: 40px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2356656E' d='M10.5 3a7.5 7.5 0 0 1 6 12l4.3 4.3-1.5 1.5-4.3-4.3A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22%2356656E%22%3E%3Cpath d=%22M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z%22/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: 12px center; background-size: 20px;
 }
 .toolbar .compact label { font-size: 12px; }
@@ -446,8 +446,8 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .row-btn::after {
     content: ""; width: 18px; height: 18px; flex: none; margin-left: 4px; opacity: .7;
     background: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3ZM4 19h16v2H4v-2Z'/%3E%3C/svg%3E") center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3ZM4 19h16v2H4v-2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22black%22%3E%3Cpath d=%22M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z%22/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22black%22%3E%3Cpath d=%22M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z%22/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* ---------- Sheets (dialogs) ---------- */
@@ -466,7 +466,7 @@ dialog::backdrop { background: rgb(8 16 22 / 0.55); }
     overflow: hidden;
 }
 .sheet[open] { display: flex; flex-direction: column; animation: sheet-in .26s var(--ease); }
-.sheet select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%239FB2BB' d='M7 9.5 12 14.5 17 9.5Z'/%3E%3C/svg%3E"); }
+.sheet select { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22%239FB2BB%22%3E%3Cpath d=%22M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z%22/%3E%3C/svg%3E"); }
 .sheet input[type="date"] { color-scheme: dark; }
 .sheet .btn-secondary:hover:not(:disabled) { background: rgb(239 233 218 / 0.06); }
 @keyframes sheet-in { from { transform: translateY(32px); opacity: 0; } }
