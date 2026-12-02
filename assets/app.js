@@ -1119,7 +1119,7 @@ function openLightboxPublic(items, index) {
 function showLightbox() {
     const dlg = $('#lightbox');
     renderLightbox();
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) { dlg.showModal(); setTimeout(hintSwipe, 450); }
 }
 
 function lbStep(d) {
@@ -1240,16 +1240,61 @@ $('#lightbox').addEventListener('keydown', (e) => {
 });
 $('#lightbox').addEventListener('close', () => { S.lb = null; $('#lbImage').removeAttribute('src'); render(); });
 (function swipe() {
-    let x0 = null, y0 = null;
-    const el = $('.lb-image');
-    el.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
-    el.addEventListener('touchend', (e) => {
-        if (x0 == null) return;
-        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) lbStep(dx < 0 ? 1 : -1);
-        x0 = y0 = null;
+    // The photo follows the finger, so a swipe is something you can feel, then
+    // glides off to the next one. Usage showed "Next photo" tapped 8 times in a
+    // row and no swipes at all: people didn't know they could.
+    let x0 = null, y0 = null, dx = 0, sideways = null;
+    const el = $('.lb-image'), img = $('#lbImage');
+    const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const many = () => S.lb && S.lb.items.length > 1;
+    const slide = (x, animate) => {
+        img.style.transition = animate && !reduce() ? 'transform .22s var(--ease), opacity .22s var(--ease)' : 'none';
+        img.style.transform = x ? `translateX(${x}px)` : '';
+        img.style.opacity = x ? String(Math.max(0.35, 1 - Math.abs(x) / 600)) : '';
+    };
+    el.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1 || !many()) return;
+        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; sideways = null;
     }, { passive: true });
+    el.addEventListener('touchmove', (e) => {
+        if (x0 == null) return;
+        dx = e.touches[0].clientX - x0;
+        const dy = e.touches[0].clientY - y0;
+        if (sideways == null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) sideways = Math.abs(dx) > Math.abs(dy);
+        if (sideways) slide(dx, false);
+    }, { passive: true });
+    const end = () => {
+        if (x0 == null) return;
+        const go = sideways && Math.abs(dx) > 50;
+        x0 = y0 = null;
+        if (!go) { slide(0, true); return; }
+        const dir = dx < 0 ? 1 : -1, w = el.clientWidth || 400;
+        slide(-dir * w, true);
+        setTimeout(() => {
+            lbStep(dir);
+            slide(dir * w * 0.4, false);   // the next photo comes in from the side it's on
+            requestAnimationFrame(() => requestAnimationFrame(() => slide(0, true)));
+        }, reduce() ? 0 : 160);
+    };
+    el.addEventListener('touchend', end, { passive: true });
+    el.addEventListener('touchcancel', end, { passive: true });
 })();
+
+/* The first few times a set of photos opens on a touch screen, the photo
+   nudges sideways once, so the swipe is discoverable without a tip to read. */
+function hintSwipe() {
+    if (!S.lb || S.lb.items.length < 2 || !matchMedia('(pointer: coarse)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let n = 0;
+    try { n = Number(localStorage.getItem('aero.swipeHint') || 0); } catch { /* private mode */ }
+    if (n >= 3) return;
+    try { localStorage.setItem('aero.swipeHint', String(n + 1)); } catch { /* private mode */ }
+    const img = $('#lbImage');
+    img.classList.remove('lb-peek');
+    void img.offsetWidth;
+    img.classList.add('lb-peek');
+    img.addEventListener('animationend', () => img.classList.remove('lb-peek'), { once: true });
+}
 
 /* ------------------------------------------------------------------ */
 /* Account                                                             */

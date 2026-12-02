@@ -586,6 +586,8 @@ legend + * { clear: both; }
 .lb-count { font: 500 13px var(--font-mono); color: #9FB2BB; font-variant-numeric: tabular-nums; }
 .lb-image { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; touch-action: pan-y; }
 .lb-image img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.lb-image img.lb-peek { animation: lb-peek .9s var(--ease) 1; }
+@keyframes lb-peek { 0%, 100% { transform: none; } 35% { transform: translateX(-36px); } 60% { transform: translateX(6px); } }
 .lb-nav {
     position: absolute; top: 50%; transform: translateY(-50%);
     width: 48px; height: 48px; border: 0; border-radius: 50%;
