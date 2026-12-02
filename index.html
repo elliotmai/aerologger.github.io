@@ -35,6 +35,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js" integrity="sha384-PlRSzpewlarQuj5alIadXwjNUX+2eNMKwr0f07ShWYLy8B6TjEbm7ZlcN/ScSbwy" crossorigin="anonymous"></script>
     <!-- Hive usage tracking for Insights: screens, taps and paths, never what anyone types. -->
     <script src="https://hive.flyingdoublemranch.com/hive-track.js" defer></script>
+    <!-- One header inside Hive: the Hive button in the top bar slot (data-hive-slot), and Hive drops its own bar. -->
+    <script src="https://hive.flyingdoublemranch.com/hive-chrome.js" defer></script>
     <script>(function s(n){if(window.hiveTrack)return window.hiveTrack.start({app:'aerologger'});if(n<20)setTimeout(function(){s(n+1)},500)})(0)</script>
 </head>
 
@@ -125,6 +127,8 @@
     <!-- Signed in -->
     <div id="appView" class="app" hidden>
         <header class="topbar">
+            <!-- Inside Hive: Hive's button goes here and Hive drops its own bar (hive-chrome.js). -->
+            <span data-hive-slot hidden></span>
             <a class="brand" href="#" data-tab="logbook" aria-label="AeroLogger, go to logbook">
                 <img src="assets/AeroLogger_Logo.png" alt="" width="30" height="30">
                 <span>AeroLogger</span>
