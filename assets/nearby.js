@@ -53,10 +53,13 @@
     const N = {
         map: null, layer: null, markers: new Map(), flights: [], airlines: {}, fetchedAt: 0,
         selected: null, center: null, me: null, meMarker: null, radiusKm: 25, scanning: false,
-        cooldownUntil: 0, tick: null, leaflet: null,
+        cooldownUntil: 0, tick: null, leaflet: null, error: null, scannedKm: 0,
     };
 
     const store2 = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
+
+    /** Tells the sky dome (assets/sky.js) and anything else that the feed changed. */
+    function emit() { document.dispatchEvent(new Event('nearby:change')); }
 
     /* -------------------------------------------------------------- */
     /* Loading Leaflet on first visit                                  */
@@ -151,7 +154,7 @@
         if (N.scanning || Date.now() < N.cooldownUntil) return;
         if (!auth.currentUser) return;
         const map = await ensureMap();
-        if (!map) return;
+        if (!map) { N.error = 'The map could not load, and the scan needs it. Check your connection and try again.'; emit(); return; }
         N.scanning = true;
         renderControls();
         $('#nearbyStatus').textContent = 'Scanning the sky…';
@@ -168,14 +171,18 @@
             if (!res.ok) {
                 failed = true;
                 if (body.retryIn) N.cooldownUntil = Date.now() + body.retryIn * 1000;
-                $('#nearbyStatus').textContent = body.code === 'not-configured'
+                const msg = body.code === 'not-configured'
                     ? 'Live aircraft aren’t switched on yet. They appear here once the Flightradar24 key is added.'
                     : (body.error || 'Couldn’t reach Flightradar24 right now. Try again in a minute.');
+                $('#nearbyStatus').textContent = msg;
+                N.error = msg;
                 return;
             }
             N.flights = (body.flights || []).filter((f) => Number.isFinite(f.lat) && Number.isFinite(f.lon));
             N.airlines = Object.assign(N.airlines, body.airlines || {});
             N.fetchedAt = Date.now();
+            N.error = null;
+            N.scannedKm = N.radiusKm;
             N.scanCenter = at;
             N.lastCredits = body.credits || 0;
             N.cooldownUntil = Date.now() + 15000;
@@ -185,6 +192,7 @@
         } catch (e) {
             failed = true;
             $('#nearbyStatus').textContent = 'Couldn’t reach Flightradar24 right now. Check your connection and try again.';
+            N.error = 'Couldn’t reach Flightradar24 right now. Check your connection and try again.';
         } finally {
             N.scanning = false;
             renderControls();
@@ -250,12 +258,13 @@
         for (const [id, m] of N.markers) if (!seen.has(id)) { N.layer.removeLayer(m); N.markers.delete(id); }
         renderList();
         renderCard();
+        emit();
     }
 
     function startTicking() {
         clearInterval(N.tick);
         N.tick = setInterval(() => {
-            if (S.tab !== 'nearby' || document.hidden) return;
+            if (document.hidden) return;
             const stale = Date.now() - N.fetchedAt > STALE_MS;
             N.flights.forEach((f) => {
                 const m = N.markers.get(f.id);
@@ -336,6 +345,7 @@
     }
 
     function renderControls() {
+        emit();
         const btn = $('#nearbyScan');
         const wait = Math.ceil((N.cooldownUntil - Date.now()) / 1000);
         btn.disabled = N.scanning || wait > 0;
@@ -346,6 +356,7 @@
 
     function status() {
         const el = $('#nearbyStatus');
+        emit();
         if (N.scanning) return;
         if (!N.fetchedAt) {
             el.textContent = N.me ? `Ready to scan ${N.radiusKm} km around you.` : 'Use your location, or move the map to where you are, then scan.';
@@ -428,24 +439,53 @@
 
     $('#nearbyScan').addEventListener('click', () => scan());
     $('#nearbyLocate').addEventListener('click', async () => { if (await ensureMap()) locate(!N.fetchedAt); });
-    $('#nearbyRadius').addEventListener('change', (e) => {
-        N.radiusKm = Number(e.target.value) || 25;
+    function setRadius(km) {
+        N.radiusKm = Number(km) || 25;
         store2.set('nearbyRadius', String(N.radiusKm));
+        $('#nearbyRadius').value = String(N.radiusKm);
         if (N.ring) N.ring.setRadius(N.radiusKm * 1000);
         status();
-    });
-    $('#screen-nearby').addEventListener('click', (e) => {
+    }
+    $('#nearbyRadius').addEventListener('change', (e) => setRadius(e.target.value));
+    document.addEventListener('click', (e) => {
         const log = e.target.closest('[data-ac-log]');
         if (log) { logFlight(log.dataset.acLog); return; }
         const sel = e.target.closest('[data-ac-select]');
-        if (sel) { select(sel.dataset.acSelect === N.selected ? null : sel.dataset.acSelect); return; }
+        if (sel) {
+            const id = sel.dataset.acSelect;
+            // The sky dome takes list picks (opens its detail sheet); the map keeps its own card.
+            if (api.onPick && api.onPick(id)) return;
+            select(id === N.selected ? null : id);
+            return;
+        }
         if (e.target.closest('[data-ac-close]')) select(null);
     });
 
     const savedRadius = Number(store2.get('nearbyRadius'));
     if ([10, 25, 40].includes(savedRadius)) { N.radiusKm = savedRadius; $('#nearbyRadius').value = String(savedRadius); }
 
-    /** Called by showTab when the Nearby screen opens. */
+    /** What the sky dome and the Ask bar use. Read-only state, plus actions that go through the same code as the buttons. */
+    const api = {
+        onPick: null,
+        get flights() { return N.flights; },
+        get fetchedAt() { return N.fetchedAt; },
+        get radiusKm() { return N.radiusKm; },
+        get origin() { return N.me || N.scanCenter || N.center; },
+        get scanning() { return N.scanning; },
+        get cooldownUntil() { return N.cooldownUntil; },
+        get selected() { return N.selected; },
+        get error() { return N.error; },
+        get scannedKm() { return N.scannedKm; },
+        get located() { return !!N.me; },
+        typeName, airlineName, label, projected, distKm,
+        scan,
+        locate: async () => { if (await ensureMap()) locate(!N.fetchedAt); },
+        setRadius,
+        logFlight,
+    };
+    window.Nearby = api;
+
+    /** Called by showTab when the Map screen opens. */
     window.openNearby = async function () {
         const map = await ensureMap();
         if (!map) return;
