@@ -141,7 +141,8 @@ const S = {
     publicLoaded: false,
     publicLoading: false,
     publicUser: '',
-    tab: 'logbook',
+    tab: 'sky',
+    logFilter: 'all',       // logbook chips: all | lifers | photos
     openEntry: null,        // logbookId shown in the details sheet
     openGallery: null,      // { logbookId, galleryId }
     lb: null,               // lightbox: { mode: 'own'|'public', items, index }
@@ -174,6 +175,7 @@ function render() {
         renderQueued = false;
         renderSummary();
         if (S.tab === 'logbook') renderLogbook();
+        if (S.tab === 'stats') renderStats();
         if (S.tab === 'gallery') renderGallery();
         if (S.tab === 'public-gallery') renderPublic();
         if ($('#entryDialog').open) renderEntrySheet();
@@ -288,13 +290,18 @@ function loadPublicGallery() {
 /* Navigation                                                          */
 /* ------------------------------------------------------------------ */
 
-const TABS = ['logbook', 'nearby', 'gallery', 'public-gallery', 'account'];
+const TABS = ['sky', 'nearby', 'logbook', 'stats', 'map', 'gallery', 'public-gallery', 'account'];
+// Screens that share a section: "Nearby" is the aircraft list beside the dome.
+const SCREEN_OF = { nearby: 'sky' };
 
 function showTab(tab) {
-    if (!TABS.includes(tab)) tab = 'logbook';
+    if (!TABS.includes(tab)) tab = 'sky';
     S.tab = tab;
     store.set('activeContainer', tab);
-    $$('.screen').forEach((s) => s.classList.toggle('active', s.id === 'screen-' + tab));
+    document.body.dataset.view = tab;
+    const screen = SCREEN_OF[tab] || tab;
+    $$('.screen').forEach((s) => s.classList.toggle('active', s.id === 'screen-' + screen));
+    $('#screen-sky').classList.toggle('list-mode', tab === 'nearby');
     $$('[data-tab]').forEach((b) => {
         if (b.closest('.topnav, .tabbar')) {
             if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
@@ -304,14 +311,40 @@ function showTab(tab) {
     $('#fab').hidden = tab !== 'logbook';
     if (tab === 'public-gallery' && !S.publicLoaded) loadPublicGallery();
     if (tab === 'account') fillAccount();
-    if (tab === 'nearby' && window.openNearby) window.openNearby();
+    if (tab === 'map' && window.openNearby) window.openNearby();
+    if (tab === 'sky' || tab === 'nearby') document.dispatchEvent(new Event('sky:show'));
+    closeMore();
     window.scrollTo(0, 0);
     render();
 }
 
+/* More menu (top bar): the screens that are not in the bottom bar. */
+function closeMore() {
+    const m = $('#moreMenu');
+    if (m.hidden) return;
+    m.hidden = true;
+    $('#moreBtn').setAttribute('aria-expanded', 'false');
+}
+function toggleMore() {
+    const m = $('#moreMenu');
+    const open = m.hidden;
+    m.hidden = !open;
+    $('#moreBtn').setAttribute('aria-expanded', String(open));
+    if (open) { const first = m.querySelector('button'); if (first) first.focus(); }
+}
+$('#moreBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleMore(); });
+document.addEventListener('click', (e) => {
+    if (!$('#moreMenu').hidden && !e.target.closest('#moreMenu, #moreBtn')) closeMore();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('#moreMenu').hidden) { closeMore(); $('#moreBtn').focus(); }
+});
+
 document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-tab]');
     if (t) { e.preventDefault(); showTab(t.dataset.tab); return; }
+    const f = e.target.closest('[data-logf]');
+    if (f) { S.logFilter = f.dataset.logf; render(); return; }
     const a = e.target.closest('[data-action="add-spot"]');
     if (a) openSpotForm(null);
 });
@@ -464,6 +497,49 @@ function renderSummary() {
 /* Logbook                                                             */
 /* ------------------------------------------------------------------ */
 
+/** A lifer is the first spot of each aircraft type you have logged (earliest spotted date, then earliest added). */
+function lifersOf() {
+    const sorted = [...S.entries.values()].sort((a, b) =>
+        String(a.dateSpotted || '').localeCompare(String(b.dateSpotted || '')) || ms(a.createdAt) - ms(b.createdAt));
+    const seen = new Set();
+    const out = new Set();
+    sorted.forEach((e) => {
+        const k = typeKey(e);
+        if (!k || seen.has(k)) return;
+        seen.add(k);
+        out.add(e.id);
+    });
+    return out;
+}
+function typeKey(e) { return String(e.aircraftType || '').trim().toLowerCase(); }
+
+/* Stats: counted from the logbook, nothing stored. */
+function renderStats() {
+    const list = [...S.entries.values()];
+    const counts = new Map();
+    const names = new Map();
+    list.forEach((e) => {
+        const k = typeKey(e);
+        if (!k) return;
+        counts.set(k, (counts.get(k) || 0) + 1);
+        if (!names.has(k)) names.set(k, String(e.aircraftType).trim());
+    });
+    const types = [...counts.entries()]
+        .map(([k, n]) => ({ name: names.get(k), n }))
+        .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    const max = types.length ? types[0].n : 1;
+    const withPhotos = list.filter((e) => photosOf(e.id).length > 0).length;
+    const lifers = lifersOf().size;
+    $('#statsSummary').textContent = S.entriesLoaded ? `${plural(list.length, 'spot')} · ${plural(types.length, 'type')}` : 'Loading';
+    const empty = S.entriesLoaded && !list.length;
+    $('#statsBody').hidden = empty || !S.entriesLoaded;
+    $('#statsEmpty').hidden = !empty;
+    $('#nums').innerHTML = [['Spots', list.length], ['Types seen', types.length], ['Lifers', lifers], ['With photos', withPhotos]]
+        .map(([k, v]) => `<div class="num"><b>${v}</b><span>${k}</span></div>`).join('');
+    $('#shelf').innerHTML = types.map((t) => `<div class="shelf-tile" style="--n:${t.n}" role="listitem" aria-label="${esc(t.name)}, ${plural(t.n, 'spot')}"><b>${esc(t.name)}</b><small>${plural(t.n, 'spot')}</small></div>`).join('');
+    $('#bars').innerHTML = types.map((t) => `<li><span>${esc(t.name)}</span><span class="track"><i style="width:${Math.round(t.n / max * 100)}%" aria-hidden="true"></i></span><b>${t.n}</b></li>`).join('');
+}
+
 function renderLogbook() {
     const list = $('#logbookList');
     const empty = S.entriesLoaded && !S.entries.size;
@@ -483,7 +559,13 @@ function renderLogbook() {
     }
     const q = $('#logbookSearch').value.trim().toLowerCase();
     const field = $('#logbookField').value;
-    const shown = sortEntries([...S.entries.values()].filter((e) => matches(e, field, q)), $('#logbookSort').value);
+    const lifers = lifersOf();
+    const chip = S.logFilter || 'all';
+    document.querySelectorAll('#logFilters [data-logf]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.logf === chip)));
+    const shown = sortEntries([...S.entries.values()]
+        .filter((e) => matches(e, field, q))
+        .filter((e) => chip === 'all' || (chip === 'lifers' && lifers.has(e.id)) || (chip === 'photos' && photosOf(e.id).length > 0)),
+        $('#logbookSort').value);
     if (!shown.length) {
         list.innerHTML = `<div class="empty">
             <h2>No spots match “${esc(q)}”</h2>
@@ -500,7 +582,7 @@ function renderLogbook() {
         return `<button type="button" class="entry-card" data-entry="${esc(e.id)}">
             <div class="entry-thumb">${thumb}</div>
             <div class="entry-body">
-                ${regOf(e) ? `<span class="entry-reg">${esc(regOf(e))}</span>` : ''}
+                <span class="entry-top">${regOf(e) ? `<span class="entry-reg">${esc(regOf(e))}</span>` : ''}${lifers.has(e.id) ? '<span class="lifer">Lifer</span>' : ''}</span>
                 <h3 class="entry-type">${esc(e.aircraftType || 'Unknown type')}</h3>
                 ${metaLine(e) ? `<span class="entry-meta">${metaLine(e)}</span>` : ''}
                 <div class="entry-foot">${routeHtml(e)}<span class="count">${photos.length ? plural(photos.length, 'photo') : 'No photos'}</span></div>
@@ -1726,7 +1808,7 @@ function onSignedIn(user) {
     renderWho();
     subscribe(user.uid);
     loadPublicGallery();
-    showTab(store.get('activeContainer') || 'logbook');
+    showTab(store.get('activeContainer') || 'sky');
 }
 
 function onSignedOut() {
