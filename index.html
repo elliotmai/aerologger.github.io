@@ -25,6 +25,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@500&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/app.css">
 
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js" integrity="sha384-gNTK1b3nq+NMsDf1ASdhbVEwXj9tjBeobuvcjWGlmIffN9OP+Q0SU9Q10JKPZryT" crossorigin="anonymous"></script>
@@ -41,6 +42,7 @@
 </head>
 
 <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-house" viewBox="0 0 256 256" fill="currentColor"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></symbol><symbol id="i-binoculars" viewBox="0 0 256 256" fill="currentColor"><path d="M237.2,151.87v0a47.1,47.1,0,0,0-2.35-5.45L193.26,51.8a7.82,7.82,0,0,0-1.66-2.44,32,32,0,0,0-45.26,0A8,8,0,0,0,144,55V80H112V55a8,8,0,0,0-2.34-5.66,32,32,0,0,0-45.26,0,7.82,7.82,0,0,0-1.66,2.44L21.15,146.4a47.1,47.1,0,0,0-2.35,5.45v0A48,48,0,1,0,112,168V96h32v72a48,48,0,1,0,93.2-16.13ZM76.71,59.75a16,16,0,0,1,19.29-1v73.51a47.9,47.9,0,0,0-46.79-9.92ZM64,200a32,32,0,1,1,32-32A32,32,0,0,1,64,200ZM160,58.74a16,16,0,0,1,19.29,1l27.5,62.58A47.9,47.9,0,0,0,160,132.25ZM192,200a32,32,0,1,1,32-32A32,32,0,0,1,192,200Z"/></symbol><symbol id="i-list" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></symbol><symbol id="i-notebook" viewBox="0 0 256 256" fill="currentColor"><path d="M184,112a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h64A8,8,0,0,1,184,112Zm-8,24H112a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm48-88V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM48,208H72V48H48Zm160,0V48H88V208H208Z"/></symbol><symbol id="i-chart-bar" viewBox="0 0 256 256" fill="currentColor"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></symbol><symbol id="i-camera-plus" viewBox="0 0 256 256" fill="currentColor"><path d="M168,136a8,8,0,0,1-8,8H136v24a8,8,0,0,1-16,0V144H96a8,8,0,0,1,0-16h24V104a8,8,0,0,1,16,0v24h24A8,8,0,0,1,168,136Zm64-56V192a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V80A24,24,0,0,1,48,56H75.72L87,39.12A16,16,0,0,1,100.28,32h55.44A16,16,0,0,1,169,39.12L180.28,56H208A24,24,0,0,1,232,80Zm-16,0a8,8,0,0,0-8-8H176a8,8,0,0,1-6.66-3.56L155.72,48H100.28L86.66,68.44A8,8,0,0,1,80,72H48a8,8,0,0,0-8,8V192a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8Z"/></symbol><symbol id="i-x" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol><symbol id="i-caret-left" viewBox="0 0 256 256" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></symbol><symbol id="i-caret-right" viewBox="0 0 256 256" fill="currentColor"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></symbol><symbol id="i-paper-plane-tilt" viewBox="0 0 256 256" fill="currentColor"><path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z"/></symbol><symbol id="i-check" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol><symbol id="i-minus" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></symbol><symbol id="i-plus" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol><symbol id="i-trash" viewBox="0 0 256 256" fill="currentColor"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></symbol><symbol id="i-dots-three" viewBox="0 0 256 256" fill="currentColor"><path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/></symbol><symbol id="i-crosshair" viewBox="0 0 256 256" fill="currentColor"><path d="M232,120h-8.34A96.14,96.14,0,0,0,136,32.34V24a8,8,0,0,0-16,0v8.34A96.14,96.14,0,0,0,32.34,120H24a8,8,0,0,0,0,16h8.34A96.14,96.14,0,0,0,120,223.66V232a8,8,0,0,0,16,0v-8.34A96.14,96.14,0,0,0,223.66,136H232a8,8,0,0,0,0-16Zm-96,87.6V200a8,8,0,0,0-16,0v7.6A80.15,80.15,0,0,1,48.4,136H56a8,8,0,0,0,0-16H48.4A80.15,80.15,0,0,1,120,48.4V56a8,8,0,0,0,16,0V48.4A80.15,80.15,0,0,1,207.6,120H200a8,8,0,0,0,0,16h7.6A80.15,80.15,0,0,1,136,207.6ZM128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152Z"/></symbol><symbol id="i-airplane-tilt" viewBox="0 0 256 256" fill="currentColor"><path d="M185.33,114.21l29.14-27.42.17-.17a32,32,0,0,0-45.26-45.26c0,.06-.11.11-.17.17L141.79,70.67l-83-30.2a8,8,0,0,0-8.39,1.86l-24,24a8,8,0,0,0,1.22,12.31l63.89,42.59L76.69,136H56a8,8,0,0,0-5.65,2.34l-24,24A8,8,0,0,0,29,175.42l36.82,14.73,14.7,36.75.06.16a8,8,0,0,0,13.18,2.47l23.87-23.88A8,8,0,0,0,120,200V179.31l14.76-14.76,42.59,63.89a8,8,0,0,0,12.31,1.22l24-24a8,8,0,0,0,1.86-8.39Zm-.07,97.23-42.59-63.88A8,8,0,0,0,136.8,144c-.27,0-.53,0-.79,0a8,8,0,0,0-5.66,2.35l-24,24A8,8,0,0,0,104,176v20.69L90.93,209.76,79.43,181A8,8,0,0,0,75,176.57l-28.74-11.5L59.32,152H80a8,8,0,0,0,5.66-2.34l24-24a8,8,0,0,0-1.22-12.32L44.56,70.74l13.5-13.49,83.22,30.26a8,8,0,0,0,8.56-2L180.78,52.6A16,16,0,0,1,203.4,75.23l-32.87,30.93a8,8,0,0,0-2,8.56l30.26,83.22Z"/></symbol><symbol id="i-map-trifold" viewBox="0 0 256 256" fill="currentColor"><path d="M228.92,49.69a8,8,0,0,0-6.86-1.45L160.93,63.52,99.58,32.84a8,8,0,0,0-5.52-.6l-64,16A8,8,0,0,0,24,56V200a8,8,0,0,0,9.94,7.76l61.13-15.28,61.35,30.68A8.15,8.15,0,0,0,160,224a8,8,0,0,0,1.94-.24l64-16A8,8,0,0,0,232,200V56A8,8,0,0,0,228.92,49.69ZM104,52.94l48,24V203.06l-48-24ZM40,62.25l48-12v127.5l-48,12Zm176,131.5-48,12V78.25l48-12Z"/></symbol><symbol id="i-user-circle" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"/></symbol></defs></svg>
     <!-- Until we know who is signed in -->
     <div id="splash" class="splash" aria-hidden="true">
         <img src="assets/AeroLogger_Logo.png" alt="" width="72" height="72">
@@ -129,18 +131,31 @@
         <header class="topbar">
             <!-- Inside Hive: Hive's button goes here and Hive drops its own bar (hive-chrome.js). -->
             <span data-hive-slot hidden></span>
-            <a class="brand" href="#" data-tab="logbook" aria-label="AeroLogger, go to logbook">
+            <a class="hive-home" href="https://hive.flyingdoublemranch.com/" aria-label="Back to Hive">
+                <svg class="ic" aria-hidden="true"><use href="#i-house"/></svg>
+            </a>
+            <a class="brand" href="#" data-tab="sky" aria-label="AeroLogger, go to the sky">
                 <img src="assets/AeroLogger_Logo.png" alt="" width="30" height="30">
                 <span>AeroLogger</span>
             </a>
             <nav class="topnav" aria-label="Sections">
+                <button type="button" data-tab="sky">Sky</button>
                 <button type="button" data-tab="logbook">Logbook</button>
-                <button type="button" data-tab="nearby">Nearby</button>
+                <button type="button" data-tab="stats">Stats</button>
                 <button type="button" data-tab="gallery">Gallery</button>
                 <button type="button" data-tab="public-gallery">Public</button>
                 <button type="button" data-tab="account">Account</button>
             </nav>
             <button type="button" class="whoami" data-tab="account" id="whoami"></button>
+            <button type="button" class="round-btn more-btn" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu" aria-label="More screens">
+                <svg class="ic" aria-hidden="true"><use href="#i-dots-three"/></svg>
+            </button>
+            <div class="menu" id="moreMenu" role="menu" aria-label="More screens" hidden>
+                <button type="button" role="menuitem" data-tab="map"><svg class="ic" aria-hidden="true"><use href="#i-map-trifold"/></svg>Map</button>
+                <button type="button" role="menuitem" data-tab="gallery"><svg class="ic" aria-hidden="true"><use href="#i-camera-plus"/></svg>Gallery</button>
+                <button type="button" role="menuitem" data-tab="public-gallery"><svg class="ic" aria-hidden="true"><use href="#i-notebook"/></svg>Public gallery</button>
+                <button type="button" role="menuitem" data-tab="account"><svg class="ic" aria-hidden="true"><use href="#i-user-circle"/></svg>Account</button>
+            </div>
         </header>
 
         <main class="page" id="page">
@@ -170,14 +185,64 @@
                         <select id="logbookGroup"></select>
                     </div>
                 </div>
+                <div class="chips" id="logFilters" role="group" aria-label="Filter logbook">
+                    <button type="button" class="chip" data-logf="all" aria-pressed="true">All</button>
+                    <button type="button" class="chip" data-logf="lifers" aria-pressed="false">Lifers</button>
+                    <button type="button" class="chip" data-logf="photos" aria-pressed="false">With photos</button>
+                </div>
                 <div id="logbookList" class="entry-list" aria-live="polite"></div>
             </section>
 
-            <section class="screen" id="screen-nearby" aria-labelledby="nearbyTitle">
+            <section class="screen" id="screen-sky" aria-labelledby="skyTitle">
+                <h1 class="sr-only" id="skyTitle">Sky</h1>
+                <div class="sky">
+                    <div class="dome-wrap">
+                        <canvas id="dome" tabindex="0" role="application" aria-label="Sky dome. Left and right arrows turn the compass. Plus and minus change range. Enter opens the nearest aircraft."></canvas>
+                        <div class="hud hud-top">
+                            <div class="hud-left">
+                                <button type="button" class="pill-btn" id="skyScan">Scan the sky</button>
+                                <p class="count" id="skyCount" aria-live="polite"></p>
+                            </div>
+                            <div class="range" role="group" aria-label="Range">
+                                <button type="button" class="round-btn" id="rOut" aria-label="Narrow range"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
+                                <output id="rVal" aria-live="polite">10 km</output>
+                                <button type="button" class="round-btn" id="rIn" aria-label="Widen range"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                            </div>
+                        </div>
+                        <div class="notice-card" id="skyNotice" role="status" hidden></div>
+                        <div class="hud hud-bot">
+                            <div class="dock" role="group" aria-label="Compass">
+                                <button type="button" class="round-btn" id="rotL" aria-label="Turn left 15 degrees"><svg class="ic" aria-hidden="true"><use href="#i-caret-left"/></svg></button>
+                                <output id="facing" aria-live="off">Facing 000° N</output>
+                                <button type="button" class="round-btn" id="rotR" aria-label="Turn right 15 degrees"><svg class="ic" aria-hidden="true"><use href="#i-caret-right"/></svg></button>
+                                <button type="button" class="txt-btn" id="north">North</button>
+                            </div>
+                        </div>
+                    </div>
+                    <aside class="side" aria-label="Nearby aircraft">
+                        <div class="side-head">
+                            <div>
+                                <h2>Nearby</h2>
+                                <p class="sub" id="skyStatus" role="status" aria-live="polite"></p>
+                            </div>
+                            <button type="button" class="txt-btn" id="skyLocate"><svg class="ic" aria-hidden="true"><use href="#i-crosshair"/></svg>Use my location</button>
+                        </div>
+                        <div id="nearbyList" class="nearby-list" aria-live="polite"></div>
+                    </aside>
+                    <form class="ask" id="askForm" autocomplete="off">
+                        <label class="sr-only" for="askIn">Ask Hive</label>
+                        <input id="askIn" type="text" placeholder="Log the A320 from Ridge Hill" enterkeyhint="send" aria-describedby="askHint">
+                        <p class="sr-only" id="askHint">Type a plain request and press Enter. Matches a live aircraft and opens a spot form filled in. Nothing is saved until you save it.</p>
+                        <button type="submit" class="round-btn send" aria-label="Send"><svg class="ic" aria-hidden="true"><use href="#i-paper-plane-tilt"/></svg></button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="screen" id="screen-map" aria-labelledby="mapTitle">
                 <div class="pagehead">
                     <div>
-                        <h1 id="nearbyTitle">Nearby</h1>
-                        <p class="sub">Aircraft around you right now, from Flightradar24. Tap one to log it.</p>
+                        <h1 id="mapTitle">Map</h1>
+                        <p class="sub">Aircraft around you on a map, from Flightradar24. Tap one to see it.</p>
                     </div>
                 </div>
                 <div class="nearby-bar">
@@ -198,7 +263,27 @@
                         <div id="nearbyMap" class="nearby-map" role="application" aria-label="Map of aircraft near you"></div>
                         <div id="nearbyCard" class="nearby-card" hidden></div>
                     </div>
-                    <div id="nearbyList" class="nearby-list"></div>
+                </div>
+            </section>
+
+            <section class="screen" id="screen-stats" aria-labelledby="statsTitle">
+                <div class="pagehead">
+                    <div>
+                        <h1 id="statsTitle">Stats</h1>
+                        <p class="sub" id="statsSummary"></p>
+                    </div>
+                </div>
+                <div id="statsBody">
+                    <div class="nums" id="nums"></div>
+                    <h2 class="sec">Types seen</h2>
+                    <div class="shelf" id="shelf" role="list" aria-label="Types seen. Tile height shows the number of spots."></div>
+                    <h2 class="sec">Spots per type</h2>
+                    <ul class="bars" id="bars"></ul>
+                </div>
+                <div class="empty" id="statsEmpty" hidden>
+                    <h2>Nothing to count yet</h2>
+                    <p>Log a spot and each type you see gets a tile on the shelf.</p>
+                    <button type="button" class="btn btn-primary" data-action="add-spot">Log a spot</button>
                 </div>
             </section>
 
@@ -313,28 +398,17 @@
         <button type="button" class="fab" data-action="add-spot" id="fab">Log a spot</button>
 
         <nav class="tabbar" aria-label="Sections">
-            <button type="button" data-tab="logbook">
-                <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,208H48V48H80Zm96-56H112a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H112a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Z"/></svg>
-                <span>Logbook</span>
-            </button>
-            <button type="button" data-tab="nearby">
-                <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,120h-8.34A96.14,96.14,0,0,0,136,32.34V24a8,8,0,0,0-16,0v8.34A96.14,96.14,0,0,0,32.34,120H24a8,8,0,0,0,0,16h8.34A96.14,96.14,0,0,0,120,223.66V232a8,8,0,0,0,16,0v-8.34A96.14,96.14,0,0,0,223.66,136H232a8,8,0,0,0,0-16Zm-32,16h7.6A80.15,80.15,0,0,1,136,207.6V200a8,8,0,0,0-16,0v7.6A80.15,80.15,0,0,1,48.4,136H56a8,8,0,0,0,0-16H48.4A80.15,80.15,0,0,1,120,48.4V56a8,8,0,0,0,16,0V48.4A80.15,80.15,0,0,1,207.6,120H200a8,8,0,0,0,0,16Zm-32-8a40,40,0,1,1-40-40A40,40,0,0,1,168,128Z"/></svg>
-                <span>Nearby</span>
-            </button>
-            <button type="button" data-tab="gallery">
-                <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM156,88a12,12,0,1,1-12,12A12,12,0,0,1,156,88Zm60,112H40V160.69l46.34-46.35a8,8,0,0,1,11.32,0h0L165,181.66a8,8,0,0,0,11.32-11.32l-17.66-17.65L173,138.34a8,8,0,0,1,11.31,0L216,170.07V200Z"/></svg>
-                <span>Gallery</span>
-            </button>
-            <button type="button" data-tab="public-gallery">
-                <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm78.36,64H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM216,128a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM128,43a115.27,115.27,0,0,1,26,45H102A115.11,115.11,0,0,1,128,43ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48Zm50.35,61.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z"/></svg>
-                <span>Public</span>
-            </button>
-            <button type="button" data-tab="account">
-                <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z"/></svg>
-                <span>Account</span>
-            </button>
+            <button type="button" data-tab="sky"><svg class="ic" aria-hidden="true"><use href="#i-binoculars"/></svg><span>Sky</span></button>
+            <button type="button" data-tab="nearby"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Nearby</span></button>
+            <button type="button" data-tab="logbook"><svg class="ic" aria-hidden="true"><use href="#i-notebook"/></svg><span>Logbook</span></button>
+            <button type="button" data-tab="stats"><svg class="ic" aria-hidden="true"><use href="#i-chart-bar"/></svg><span>Stats</span></button>
         </nav>
     </div>
+
+    <!-- An aircraft on the dome, tapped -->
+    <dialog id="skySheet" class="sheet sky-sheet" aria-labelledby="skySheetTitle">
+        <div class="sheet-inner" id="skySheetBody"></div>
+    </dialog>
 
     <!-- A spot: details -->
     <dialog id="entryDialog" class="sheet" aria-labelledby="entryTitle">
@@ -471,6 +545,7 @@
 
     <script src="assets/app.js"></script>
     <script src="assets/nearby.js"></script>
+    <script src="assets/sky.js"></script>
     <!-- Opened inside Hive? Sign in with Hive (assets/hive.js). -->
     <script src="assets/hive.js"></script>
 </body>
