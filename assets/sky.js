@@ -211,7 +211,13 @@
 
         // Blips. Drawn after the clip so the labels can sit on the horizon.
         const selId = N() ? N().selected : null;
-        for (const a of cache.flights) {
+        const placed = [];
+        const free = (x, y, w, h) => {
+            if (placed.some((r) => x < r.x + r.w && x + w > r.x && y - h / 2 < r.y + r.h / 2 && y + h / 2 > r.y - r.h / 2)) return false;
+            placed.push({ x, y, w, h });
+            return true;
+        };
+        for (const a of [...cache.flights].sort((x, y) => (y.id === selId) - (x.id === selId))) {
             const p = toXY(a.az, a.el);
             const sel = a.id === selId;
             const col = sel || a.loggedBefore ? '#ffa06a' : '#f1ece2';
@@ -224,8 +230,15 @@
             ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
             ctx.shadowColor = 'rgba(3,12,20,0.95)'; ctx.shadowBlur = 6;
             ctx.fillStyle = '#f1ece2';
-            ctx.fillText(a.code || '?', p.x + 13, p.y - (a.loggedBefore ? 6 : 0));
-            if (a.loggedBefore) { ctx.fillStyle = '#ffa06a'; ctx.font = "600 11px 'IBM Plex Sans', system-ui, sans-serif"; ctx.fillText(caughtLabel(a.lastCaught), p.x + 13, p.y + 9); }
+            const codeY = p.y - (a.loggedBefore ? 6 : 0);
+            const code = a.code || '?';
+            if (a.id === selId || free(p.x + 13, codeY, ctx.measureText(code).width, 14)) ctx.fillText(code, p.x + 13, codeY);
+            if (a.loggedBefore) {
+                ctx.font = "600 11px 'IBM Plex Sans', system-ui, sans-serif";
+                const t = caughtLabel(a.lastCaught);
+                const w = ctx.measureText(t).width;
+                if (a.id === selId || free(p.x + 13, p.y + 9, w, 13)) { ctx.fillStyle = '#ffa06a'; ctx.fillText(t, p.x + 13, p.y + 9); }
+            }
             ctx.shadowBlur = 0;
         }
 
