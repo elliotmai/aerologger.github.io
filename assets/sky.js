@@ -4,7 +4,7 @@
  * up from the horizon, from altitude and ground distance). The compass turns
  * with the heading you face. Each aircraft leaves a short contrail behind it
  * along its track; aircraft whose registration is already in your logbook get
- * an orange contrail, and a type you have never logged is a Lifer.
+ * an orange contrail, and an aircraft you have caught before is labeled with the date of the last catch.
  *
  * Loaded after app.js and nearby.js. Uses their globals: $, esc, plural,
  * toast, S, openSpotForm, and window.Nearby (the live feed and its actions).
@@ -24,10 +24,9 @@
     const cv = document.getElementById('dome');
     const ctx = cv.getContext('2d');
     const view = { heading: 0, geo: null, dpr: 1, dirty: true, raf: 0, dragX: null, dragMoved: false };
-    const seen = new Set();               // aircraft ids already on the dome, to pulse new lifers once
     let pulses = [];                      // { az, el, t0 }
     let stars = [];
-    let cache = { flights: [], at: 0, logRegs: new Set(), logTypes: new Set() };
+    let cache = { flights: [], at: 0, logRegs: new Map() };
     let lastNotice = '';
 
     const hasNearby = () => !!window.Nearby;
@@ -38,6 +37,14 @@
     };
     const pad3 = (n) => String(Math.round(((n % 360) + 360) % 360)).padStart(3, '0');
     const dirOf = (deg) => DIRS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+    /** 'Caught before' with the month and day of the last catch when the logbook has one. */
+    function caughtLabel(iso) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+        if (!m) return 'Caught before';
+        const d = new Date(+m[1], +m[2] - 1, +m[3]);
+        const opts = d.getFullYear() === new Date().getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' };
+        return 'Caught before · ' + d.toLocaleDateString(undefined, opts);
+    }
     const norm = (s) => String(s || '').trim().toUpperCase().replace(/\s+/g, '');
 
     /* ---------------- geometry ---------------- */
@@ -82,8 +89,14 @@
         const nb = N();
         const o = nb && nb.origin;
         const logged = S.entries ? [...S.entries.values()] : [];
-        cache.logRegs = new Set(logged.map((e) => norm(e.aircraftId)).filter(Boolean));
-        cache.logTypes = new Set(logged.map((e) => norm(e.aircraftType)).filter(Boolean));
+        // Registration -> date of the latest catch of that individual aircraft ('' when the entry has no date).
+        cache.logRegs = new Map();
+        for (const e of logged) {
+            const k = norm(e.aircraftId);
+            if (!k) continue;
+            const d = String(e.dateSpotted || '');
+            if (!cache.logRegs.has(k) || d > cache.logRegs.get(k)) cache.logRegs.set(k, d);
+        }
         const rangeKm = nb ? nb.radiusKm : RANGES[0];
         const out = [];
         if (nb && o && nb.fetchedAt) {
@@ -97,26 +110,17 @@
                     if (b) tail.push(skyPoint(o, b, f));
                 }
                 const reg = norm(f.reg);
-                const type = norm(f.type);
-                out.push({
+                        out.push({
                     f, id: f.id, az: sp.az, el: sp.el, km: sp.km, tail,
                     ground: !(f.alt > 0),
                     loggedBefore: !!reg && cache.logRegs.has(reg),
-                    lifer: !!type && !cache.logTypes.has(type),
+                    lastCaught: reg ? cache.logRegs.get(reg) || '' : '',
                     code: f.type || nb.label(f) || '',
                 });
             }
         }
         cache.flights = out.sort((a, b) => a.km - b.km);
         cache.at = Date.now();
-        // Lifers get one pulse the first time they show up after a scan.
-        for (const a of cache.flights) {
-            if (!seen.has(a.id)) {
-                seen.add(a.id);
-                if (a.lifer && !reduce && cache.flights.length) pulses.push({ az: a.az, el: a.el, t0: performance.now() });
-            }
-        }
-        if (view.geo && pulses.length) requestFrame();
     }
 
     /* ---------------- drawing ---------------- */
@@ -195,7 +199,6 @@
             if (!a.loggedBefore) strokeTrail(a.tail.concat([{ az: a.az, el: a.el }]), '241,236,226', 0.5, 1.4);
         }
 
-        // Pulses for new lifers.
         pulses = pulses.filter((p) => now - p.t0 < 900);
         for (const p of pulses) {
             const k = (now - p.t0) / 900;
@@ -221,8 +224,8 @@
             ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
             ctx.shadowColor = 'rgba(3,12,20,0.95)'; ctx.shadowBlur = 6;
             ctx.fillStyle = '#f1ece2';
-            ctx.fillText(a.code || '?', p.x + 13, p.y - (a.lifer ? 6 : 0));
-            if (a.lifer) { ctx.fillStyle = '#ffa06a'; ctx.font = "600 11px 'IBM Plex Sans', system-ui, sans-serif"; ctx.fillText('Lifer', p.x + 13, p.y + 9); }
+            ctx.fillText(a.code || '?', p.x + 13, p.y - (a.loggedBefore ? 6 : 0));
+            if (a.loggedBefore) { ctx.fillStyle = '#ffa06a'; ctx.font = "600 11px 'IBM Plex Sans', system-ui, sans-serif"; ctx.fillText(caughtLabel(a.lastCaught), p.x + 13, p.y + 9); }
             ctx.shadowBlur = 0;
         }
 
@@ -326,14 +329,13 @@
         if (nb) nb.selected = id;
         const sheet = document.getElementById('skySheet');
         const typeName = nb.typeName(f) || f.type || 'Unknown type';
-        const logged = [...S.entries.values()].filter((e) => norm(e.aircraftType) === norm(f.type) && norm(f.type)).length;
         const regSpots = [...S.entries.values()].filter((e) => norm(e.aircraftId) && norm(e.aircraftId) === norm(f.reg)).length;
         const km = a ? a.km : (nb.origin ? nb.distKm(nb.origin, nb.projected(f)) : null);
         const bearing = a ? `${dirOf(a.az)} ${pad3(a.az)}°, ${Math.round(a.el)}° up` : '';
         const route = f.orig || f.dest ? `${f.orig || '?'} to ${f.dest || '?'}` : '';
         const logLine = regSpots
-            ? `${plural(regSpots, 'spot')} for this aircraft`
-            : logged ? `${plural(logged, 'spot')} of this type` : 'Never. This is a lifer.';
+            ? `${caughtLabel(cache.logRegs.get(norm(f.reg)))}. ${plural(regSpots, 'spot')} for this aircraft`
+            : '';
         document.getElementById('skySheetBody').innerHTML = `
             <div class="sheet-head">
                 <div class="sky-sheet-title">
@@ -350,7 +352,7 @@
                     ${bearing ? `<div><dt>Bearing</dt><dd>${esc(bearing)}</dd></div>` : ''}
                     ${f.gspeed ? `<div><dt>Speed</dt><dd>${Math.round(f.gspeed)} kt</dd></div>` : ''}
                     ${route ? `<div><dt>Route</dt><dd>${esc(route)}</dd></div>` : ''}
-                    <div><dt>In your logbook</dt><dd>${esc(logLine)}</dd></div>
+                    ${logLine ? `<div><dt>In your logbook</dt><dd>${esc(logLine)}</dd></div>` : ''}
                 </dl>
                 <div class="sheet-actions">
                     <button type="button" class="btn btn-primary" data-sky-act="log" data-id="${esc(id)}">Log this aircraft</button>
