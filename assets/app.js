@@ -142,7 +142,7 @@ const S = {
     publicLoading: false,
     publicUser: '',
     tab: 'sky',
-    logFilter: 'all',       // logbook chips: all | lifers | photos
+    logFilter: 'all',       // logbook chips: all | repeats | photos
     openEntry: null,        // logbookId shown in the details sheet
     openGallery: null,      // { logbookId, galleryId }
     lb: null,               // lightbox: { mode: 'own'|'public', items, index }
@@ -497,17 +497,17 @@ function renderSummary() {
 /* Logbook                                                             */
 /* ------------------------------------------------------------------ */
 
-/** A lifer is the first spot of each aircraft type you have logged (earliest spotted date, then earliest added). */
-function lifersOf() {
+/** Entries for an aircraft (by registration) that was already in the logbook earlier: id -> date of the catch before it. */
+function caughtBeforeOf() {
     const sorted = [...S.entries.values()].sort((a, b) =>
         String(a.dateSpotted || '').localeCompare(String(b.dateSpotted || '')) || ms(a.createdAt) - ms(b.createdAt));
-    const seen = new Set();
-    const out = new Set();
+    const lastByReg = new Map();
+    const out = new Map();
     sorted.forEach((e) => {
-        const k = typeKey(e);
-        if (!k || seen.has(k)) return;
-        seen.add(k);
-        out.add(e.id);
+        const k = String(e.aircraftId || '').trim().toUpperCase().replace(/\s+/g, '');
+        if (!k) return;
+        if (lastByReg.has(k)) out.set(e.id, lastByReg.get(k) || '');
+        lastByReg.set(k, e.dateSpotted || '');
     });
     return out;
 }
@@ -529,12 +529,11 @@ function renderStats() {
         .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
     const max = types.length ? types[0].n : 1;
     const withPhotos = list.filter((e) => photosOf(e.id).length > 0).length;
-    const lifers = lifersOf().size;
     $('#statsSummary').textContent = S.entriesLoaded ? `${plural(list.length, 'spot')} · ${plural(types.length, 'type')}` : 'Loading';
     const empty = S.entriesLoaded && !list.length;
     $('#statsBody').hidden = empty || !S.entriesLoaded;
     $('#statsEmpty').hidden = !empty;
-    $('#nums').innerHTML = [['Spots', list.length], ['Types seen', types.length], ['Lifers', lifers], ['With photos', withPhotos]]
+    $('#nums').innerHTML = [['Spots', list.length], ['Types seen', types.length], ['With photos', withPhotos]]
         .map(([k, v]) => `<div class="num"><b>${v}</b><span>${k}</span></div>`).join('');
     $('#shelf').innerHTML = types.map((t) => `<div class="shelf-tile" style="--n:${t.n}" role="listitem" aria-label="${esc(t.name)}, ${plural(t.n, 'spot')}"><b>${esc(t.name)}</b><small>${plural(t.n, 'spot')}</small></div>`).join('');
     $('#bars').innerHTML = types.map((t) => `<li><span>${esc(t.name)}</span><span class="track"><i style="width:${Math.round(t.n / max * 100)}%" aria-hidden="true"></i></span><b>${t.n}</b></li>`).join('');
@@ -559,12 +558,12 @@ function renderLogbook() {
     }
     const q = $('#logbookSearch').value.trim().toLowerCase();
     const field = $('#logbookField').value;
-    const lifers = lifersOf();
+    const repeats = caughtBeforeOf();
     const chip = S.logFilter || 'all';
     document.querySelectorAll('#logFilters [data-logf]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.logf === chip)));
     const shown = sortEntries([...S.entries.values()]
         .filter((e) => matches(e, field, q))
-        .filter((e) => chip === 'all' || (chip === 'lifers' && lifers.has(e.id)) || (chip === 'photos' && photosOf(e.id).length > 0)),
+        .filter((e) => chip === 'all' || (chip === 'repeats' && repeats.has(e.id)) || (chip === 'photos' && photosOf(e.id).length > 0)),
         $('#logbookSort').value);
     if (!shown.length) {
         list.innerHTML = `<div class="empty">
@@ -582,7 +581,7 @@ function renderLogbook() {
         return `<button type="button" class="entry-card" data-entry="${esc(e.id)}">
             <div class="entry-thumb">${thumb}</div>
             <div class="entry-body">
-                <span class="entry-top">${regOf(e) ? `<span class="entry-reg">${esc(regOf(e))}</span>` : ''}${lifers.has(e.id) ? '<span class="lifer">Lifer</span>' : ''}</span>
+                <span class="entry-top">${regOf(e) ? `<span class="entry-reg">${esc(regOf(e))}</span>` : ''}${repeats.has(e.id) ? `<span class="caught">Caught before${repeats.get(e.id) ? ` · ${esc(fmtDate(repeats.get(e.id)))}` : ''}</span>` : ''}</span>
                 <h3 class="entry-type">${esc(e.aircraftType || 'Unknown type')}</h3>
                 ${metaLine(e) ? `<span class="entry-meta">${metaLine(e)}</span>` : ''}
                 <div class="entry-foot">${routeHtml(e)}<span class="count">${photos.length ? plural(photos.length, 'photo') : 'No photos'}</span></div>
